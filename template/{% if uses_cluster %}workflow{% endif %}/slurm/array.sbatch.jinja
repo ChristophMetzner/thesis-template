@@ -1,0 +1,28 @@
+#!/bin/bash
+# SLURM array job: one task per seed (or per config line). Submit from the
+# repository root (SLURM does not create the log folder itself):
+#   mkdir -p results/slurm && sbatch workflow/slurm/array.sbatch
+# Template-owned file: copy it before adapting it to a specific sweep.
+#SBATCH --job-name={{ project_name }}
+#SBATCH --account=CHANGE_ME
+#SBATCH --partition=CHANGE_ME
+#SBATCH --array=0-9
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=2G
+#SBATCH --time=00:30:00
+#SBATCH --output=results/slurm/%x_%A_%a.out
+{% raw %}
+set -euo pipefail
+
+export DATA_ROOT=${DATA_ROOT:?set DATA_ROOT to the approved data location}
+export RESULTS_DIR=${RESULTS_DIR:-$PWD/results}
+mkdir -p "$RESULTS_DIR/slurm"
+
+SEED=${SLURM_ARRAY_TASK_ID}
+{% endraw %}
+# Option A: uv environment on the cluster (run `uv sync --locked` once beforehand)
+uv run --locked python -m {{ package_name }}.run paths=cluster seed="$SEED"
+
+# Option B: Apptainer image built from workflow/apptainer.def
+# apptainer exec --bind "$DATA_ROOT","$RESULTS_DIR" {{ project_name }}.sif \
+#     python -m {{ package_name }}.run paths=cluster seed="$SEED"

@@ -1,0 +1,85 @@
+[project]
+name = "{{ project_name }}"
+version = "0.1.0"
+description = "{{ title }}"
+readme = "README.md"
+license = "MIT"
+authors = [{% if kind == 'thesis' %}{ name = "{{ student_name }}" }, {% endif %}{ name = "{{ supervisor_name }}" }]
+requires-python = "==3.11.*"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pandas>=2.1",
+    "pyarrow>=15",
+    "hydra-core>=1.3",
+    "hydra-joblib-launcher>=1.2",
+    "mlflow>=2.14",
+{%- if use_shared %}
+    "{{ shared_name }}",
+{%- endif %}
+]
+
+[project.optional-dependencies]
+{%- if 'sim' in extras %}
+sim = ["neurolib>=0.6", "specparam"]
+{%- endif %}
+{%- if 'ml' in extras %}
+ml = ["scikit-learn>=1.4", "lightgbm>=4.3", "shap>=0.45"]
+{%- endif %}
+{%- if 'torch' in extras %}
+torch = ["torch>=2.3"]
+{%- endif %}
+{%- if 'jax' in extras %}
+jax = ["jax>=0.4.30"]
+{%- endif %}
+{%- if 'mne' in extras %}
+mne = ["mne>=1.7"]
+{%- endif %}
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "pre-commit>=3.7", "ipykernel>=6.29", "nbstripout>=0.7"]
+{%- if uses_cluster %}
+# Cluster only: uv sync --group workflow
+workflow = ["snakemake>=8", "snakemake-executor-plugin-slurm"]
+{%- endif %}
+
+[tool.uv]
+default-groups = ["dev"]
+{%- if 'torch' in extras %}
+
+# CPU wheels keep laptops and CI small. For CUDA on the cluster, change the
+# index URL to e.g. https://download.pytorch.org/whl/cu126 and run `uv lock`.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+{%- endif %}
+{%- if use_shared or 'torch' in extras %}
+
+[tool.uv.sources]
+{%- if use_shared %}
+# Shared layer pinned to a release tag. To upgrade: change the tag, run `uv lock`.
+{{ shared_name }} = { git = "https://github.com/{{ github_owner }}/{{ shared_name }}", tag = "{{ shared_tag }}" }
+{%- endif %}
+{%- if 'torch' in extras %}
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+{%- endif %}
+{%- endif %}
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{ package_name }}"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "NPY"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

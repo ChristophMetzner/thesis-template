@@ -1,0 +1,47 @@
+# Renders the template (thesis and shared layer) and runs the generated project's
+# hooks and tests on Linux and Windows. Public repository: Actions minutes are free.
+name: Test template
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        kind: [thesis, shared]
+        cluster: [false]
+        include:
+          - os: ubuntu-latest
+            kind: thesis
+            cluster: true
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - name: Render
+        shell: bash
+        run: >
+          uvx copier copy --defaults --vcs-ref HEAD
+          --data kind=${{ matrix.kind }} --data github_owner=ci --data project_id=B0
+          --data round=2027A --data slug=ci-test --data "title=CI test"
+          --data "student_name=CI" --data "supervisor_name=CI" --data use_shared=false
+          --data uses_cluster=${{ matrix.cluster }}
+          --data 'extras=["sim","ml"]'
+          . "$RUNNER_TEMP/project"
+      - name: Lock, lint and test the generated project
+        shell: bash
+        working-directory: ${{ runner.temp }}/project
+        run: |
+          git init -q -b main && git add -A
+          uv lock
+          uv sync --locked --all-extras
+          uv run pre-commit run --all-files --show-diff-on-failure
+          uv run pytest

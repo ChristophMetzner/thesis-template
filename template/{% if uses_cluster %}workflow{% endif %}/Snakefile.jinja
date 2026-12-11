@@ -1,0 +1,39 @@
+# Toy pipeline: one run per seed, then a combined table.
+# Laptop:   uv run --group workflow snakemake -c 4 -s workflow/Snakefile
+# Cluster:  uv run --group workflow snakemake -s workflow/Snakefile --profile workflow/profiles/slurm
+# (Snakemake is best used on Linux/WSL or the cluster.)
+
+import pandas as pd
+
+PACKAGE = "{{ package_name }}"
+{% raw -%}
+SEEDS = range(3)
+RESULTS = "results"
+
+
+rule all:
+    input:
+        f"{RESULTS}/example/combined.parquet",
+
+
+rule run_seed:
+    output:
+        f"{RESULTS}/example/seed{{seed}}.parquet",
+    params:
+        package=PACKAGE,
+    resources:
+        mem_mb=2000,
+        runtime=10,
+    shell:
+        "uv run python -m {params.package}.run seed={wildcards.seed} output_file={output}"
+
+
+rule combine:
+    input:
+        expand(f"{RESULTS}/example/seed{{seed}}.parquet", seed=SEEDS),
+    output:
+        f"{RESULTS}/example/combined.parquet",
+    run:
+        frames = [pd.read_parquet(p).assign(source=p) for p in input]
+        pd.concat(frames).to_parquet(output[0])
+{%- endraw %}

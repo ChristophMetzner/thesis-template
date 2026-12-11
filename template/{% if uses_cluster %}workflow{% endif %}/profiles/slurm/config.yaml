@@ -1,0 +1,12 @@
+# Snakemake profile for the cluster (snakemake-executor-plugin-slurm).
+# Fill in account and partition once the allocation is granted.
+executor: slurm
+jobs: 100
+latency-wait: 60
+retries: 1
+default-resources:
+  slurm_account: "CHANGE_ME"
+  slurm_partition: "CHANGE_ME"
+  mem_mb: 2000
+  runtime: 30
+  cpus_per_task: 1

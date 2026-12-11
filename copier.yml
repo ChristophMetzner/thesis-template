@@ -1,0 +1,117 @@
+# Copier template for the xAI / FC / E-I thesis portfolio (prep item S1).
+# Usage:  uvx copier copy gh:<owner>/thesis-template <folder>
+# Update: uvx copier update            (run inside a generated project)
+
+_min_copier_version: "9.4.0"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+
+kind:
+  type: str
+  help: Is this a thesis project or the shared simulation layer?
+  choices:
+    thesis: thesis
+    shared layer (ei-shared): shared
+  default: thesis
+
+github_owner:
+  type: str
+  help: GitHub account that owns the repositories
+  default: ChristophMetzner
+  validator: "{% if not github_owner %}Required{% endif %}"
+
+shared_name:
+  type: str
+  help: Distribution name of the shared simulation layer
+  default: ei-shared
+
+project_id:
+  type: str
+  help: Project ID from the portfolio document (B1-B12, M1-M7, N1-N6)
+  when: "{{ kind == 'thesis' }}"
+  default: "{{ 'shared' if kind == 'shared' else '' }}"
+  validator: >-
+    {% if kind == 'thesis' and (project_id[:1] not in ['B', 'M', 'N'] or not project_id[1:].isdigit()) %}
+    Use the ID from the document, e.g. B7 or M1
+    {% endif %}
+
+round:
+  type: str
+  help: Round in which the thesis starts (e.g. 2027A)
+  when: "{{ kind == 'thesis' }}"
+  default: ""
+  validator: "{% if kind == 'thesis' and not round %}Required{% endif %}"
+
+slug:
+  type: str
+  help: Short name in kebab-case (e.g. cohort-generator)
+  when: "{{ kind == 'thesis' }}"
+  default: ""
+  validator: >-
+    {% if kind == 'thesis' and (not slug or slug != slug.lower() or ' ' in slug or '_' in slug) %}
+    Lower-case words joined by hyphens, e.g. cohort-generator
+    {% endif %}
+
+title:
+  type: str
+  help: Putative thesis title
+  default: "{{ 'Shared simulation layer for the E/I thesis portfolio' if kind == 'shared' else '' }}"
+  when: "{{ kind == 'thesis' }}"
+
+student_name:
+  type: str
+  help: Student's full name
+  when: "{{ kind == 'thesis' }}"
+  default: ""
+
+supervisor_name:
+  type: str
+  help: Supervisor's full name
+  default: Christoph Metzner
+
+year:
+  type: str
+  help: Year for licence and citation
+  default: "2027"
+
+use_shared:
+  type: bool
+  help: Install the shared simulation layer as a dependency?
+  when: "{{ kind == 'thesis' }}"
+  default: "{{ kind == 'thesis' }}"
+
+shared_tag:
+  type: str
+  help: Release tag of the shared layer to pin
+  when: "{{ kind == 'thesis' and use_shared }}"
+  default: v0.0.1
+
+uses_cluster:
+  type: bool
+  help: >-
+    Will this project run on the HPC cluster? Adds SLURM, Snakemake and Apptainer
+    templates. Can be switched on later with `uvx copier update --data uses_cluster=true`.
+  default: false
+
+extras:
+  type: str
+  help: Optional dependency sets (space to select)
+  multiselect: true
+  choices:
+    "sim: neurolib, specparam": sim
+    "ml: scikit-learn, LightGBM, shap": ml
+    "torch: PyTorch (CPU wheels by default)": torch
+    "jax: JAX (CPU)": jax
+    "mne: MNE-Python": mne
+  default: "{{ ['sim'] if kind == 'shared' else [] }}"
+
+# ---- computed values (not asked, not stored) ----
+project_name:
+  type: str
+  when: false
+  default: "{{ shared_name if kind == 'shared' else (round ~ '-' ~ project_id ~ '-' ~ slug) | lower }}"
+
+package_name:
+  type: str
+  when: false
+  default: "{{ shared_name | replace('-', '_') if kind == 'shared' else (project_id | lower) ~ '_' ~ (slug | replace('-', '_')) }}"

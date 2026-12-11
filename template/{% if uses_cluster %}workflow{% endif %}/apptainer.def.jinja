@@ -1,0 +1,25 @@
+# Container with the locked environment, for the cluster.
+# Build (from the repository root):
+#   apptainer build {{ project_name }}.sif workflow/apptainer.def
+Bootstrap: docker
+From: ghcr.io/astral-sh/uv:python3.11-bookworm-slim
+
+%files
+    pyproject.toml /opt/project/pyproject.toml
+    uv.lock /opt/project/uv.lock
+    README.md /opt/project/README.md
+    src /opt/project/src
+    configs /opt/project/configs
+
+%environment
+    export UV_PROJECT_ENVIRONMENT=/opt/venv
+    export PATH=/opt/venv/bin:$PATH
+
+%post
+    apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+    cd /opt/project
+    UV_PROJECT_ENVIRONMENT=/opt/venv uv sync --locked --no-dev --all-extras
+    # (editable install on purpose: Hydra finds configs/ relative to src/)
+
+%runscript
+    exec python -m {{ package_name }}.run "$@"
