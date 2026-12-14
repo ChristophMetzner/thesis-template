@@ -2,6 +2,10 @@
 
 Tag every release (`v0.1.0`, `v0.2.0`, …). `copier copy` uses the latest tag; `copier update` moves a project to it.
 
+## v0.1.1 (2026-12-14)
+
+- New projects pin the shared layer at `ei-shared` v0.1.0, which adds the timing and accuracy harness (`python -m ei_shared.bench`, prep item S6) and brings neurolib with it. Existing projects keep their tag; change it in `pyproject.toml` and run `uv lock` to upgrade.
+
 ## v0.1.0 (2026-12-11)
 
 - First version (prep item S1): src layout, uv with Python 3.11 and optional extras, Hydra configs, provenance in every Parquet file, local MLflow (SQLite), pytest, pre-commit with a data guard, CI (Linux on push, Windows on PR/weekly), README/HANDOVER/CITATION.
