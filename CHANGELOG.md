@@ -2,6 +2,10 @@
 
 Tag every release (`v0.1.0`, `v0.2.0`, …). `copier copy` uses the latest tag; `copier update` moves a project to it.
 
+## v0.1.2 (2026-12-15)
+
+- New projects pin the shared layer at `ei-shared` v0.2.0, which adds the single-node regime atlas (`ei_shared.atlas`, prep item D1: regimes, validity criteria, prior-range information and spectral features; data via `atlas.load()`) and a provisional LFP proxy (`ei_shared.signals`). Existing projects keep their tag; change it in `pyproject.toml` and run `uv lock` to upgrade.
+
 ## v0.1.1 (2026-12-14)
 
 - New projects pin the shared layer at `ei-shared` v0.1.0, which adds the timing and accuracy harness (`python -m ei_shared.bench`, prep item S6) and brings neurolib with it. Existing projects keep their tag; change it in `pyproject.toml` and run `uv lock` to upgrade.
