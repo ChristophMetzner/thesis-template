@@ -84,7 +84,7 @@ shared_tag:
   type: str
   help: Release tag of the shared layer to pin
   when: "{{ kind == 'thesis' and use_shared }}"
-  default: v0.2.0
+  default: v0.3.0
 
 uses_cluster:
   type: bool
