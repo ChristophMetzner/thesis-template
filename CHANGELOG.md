@@ -2,6 +2,10 @@
 
 Tag every release (`v0.1.0`, `v0.2.0`, …). `copier copy` uses the latest tag; `copier update` moves a project to it.
 
+## v0.1.4 (2026-12-20)
+
+- New projects pin the shared layer at `ei-shared` v0.4.0, which adds the two control models after `criteria-v1` (`ei_shared.control.models`): driven Stuart–Landau `sl_v1` as the reference fit and ALN `aln_v1` as the E/I model, with project defaults (perturbation sets, baselines, reference effects). It also adds the S2 reference simulation (`ei_shared.sim`: virtual subjects and cohorts from YAML, on `control_v0`), BOLD from a neural drive (`ei_shared.bold`) and envelope FC (`ei_shared.envelope_fc`, new dependency `mne`). `control_v0` stays available. Existing projects keep their tag; change it in `pyproject.toml` and run `uv lock` to upgrade.
+
 ## v0.1.3 (2026-12-16)
 
 - New projects pin the shared layer at `ei-shared` v0.3.0, which adds the control working point `control_v0` (`ei_shared.control.working_point.setup()`, prep item S2), its criteria (`criteria-v0`), a Wilson–Cowan network with per-node parameters (`ei_shared.network`) and spectral features with fixed settings (`ei_shared.spectral`, `spectral-v1`). Existing projects keep their tag; change it in `pyproject.toml` and run `uv lock` to upgrade.
