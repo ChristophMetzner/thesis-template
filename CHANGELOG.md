@@ -2,6 +2,10 @@
 
 Tag every release (`v0.1.0`, `v0.2.0`, …). `copier copy` uses the latest tag; `copier update` moves a project to it.
 
+## v0.1.5 (2026-12-22)
+
+- New projects pin the shared layer at `ei-shared` v0.5.0, in which the S2 subject simulator (`ei_shared.sim`) runs on the control models: schema `virtual-subject-v1` with working point `aln_v1` (default), `sl_v1` or `control_v0`, and variation `threshold-v0` (each subject's coupling drawn as a fraction of the noise-free threshold). Existing projects keep their tag; change it in `pyproject.toml` and run `uv lock` to upgrade. After upgrading, subject files without a `schema` key run on `aln_v1`; add `schema: virtual-subject-v0` to keep them on `control_v0`.
+
 ## v0.1.4 (2026-12-20)
 
 - New projects pin the shared layer at `ei-shared` v0.4.0, which adds the two control models after `criteria-v1` (`ei_shared.control.models`): driven Stuart–Landau `sl_v1` as the reference fit and ALN `aln_v1` as the E/I model, with project defaults (perturbation sets, baselines, reference effects). It also adds the S2 reference simulation (`ei_shared.sim`: virtual subjects and cohorts from YAML, on `control_v0`), BOLD from a neural drive (`ei_shared.bold`) and envelope FC (`ei_shared.envelope_fc`, new dependency `mne`). `control_v0` stays available. Existing projects keep their tag; change it in `pyproject.toml` and run `uv lock` to upgrade.
