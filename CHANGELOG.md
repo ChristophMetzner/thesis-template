@@ -2,6 +2,10 @@
 
 Tag every release (`v0.1.0`, `v0.2.0`, …). `copier copy` uses the latest tag; `copier update` moves a project to it.
 
+## v0.1.7 (2026-12-22)
+
+- New projects pin the shared layer at `ei-shared` v0.7.0, which adds the shared feature set `features-v0` (`ei_shared.features`, prep item S3): spectra, specparam and alpha peak, AEC raw and orthogonalised and wPLI in five bands, BOLD static FC and network summaries, computed by the same code from simulated data and from MNE Raw/Epochs. The S2 subject simulator now records these features (`reference-v3`). Breaking for S2 users: epochs must be at least 4 s long; `aec_alpha_orth`/`aec_alpha_raw` are now `aec_orth_alpha_mean`/`aec_raw_alpha_mean`; `relpow_gamma` is split into `relpow_low_gamma`/`relpow_high_gamma`; `spectral_version` is replaced by `features_version`; spectral values change with the new settings, so do not mix `reference-v2` and `reference-v3` results. Existing projects keep their tag; change it in `pyproject.toml` and run `uv lock` to upgrade.
+
 ## v0.1.6 (2026-12-22)
 
 - New projects pin the shared layer at `ei-shared` v0.6.0, which adds structural variation to the S2 subject simulator on `aln_v1` and `sl_v1`: one of neurolib's 7 individual HCP connectomes per subject (`connectome: {individual: 0-6 | draw}`) and/or log-normal jitter of weights and lengths, each subject's coupling being a fraction of its own connectome's threshold. Existing subject files run as before. Existing projects keep their tag; change it in `pyproject.toml` and run `uv lock` to upgrade.
